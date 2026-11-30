@@ -118,7 +118,7 @@ I broke down the findings into three different sources:
 
 Approximately 81% of the findings originated outside my application's own dependency directory. This demonstrated why scanning the entire Docker image was important rather than only scanning my application's dependencies.
 
-Figure 2 in Experiment Results compares the baseline with each remediation stage.
+Figure 4 in Experiment Results compares the baseline with each remediation stage.
 
 ### 2. Comparing Trivy with npm Audit
 
@@ -463,7 +463,9 @@ When I pushed my changes to GitHub, the baseline job detected seven high-severit
 
 The remediated image successfully passed the security gate and executed the simulated deployment step.
 
-_Insert screenshot of the GitHub Actions workflow showing the failed baseline job and successful remediated job here._
+![GitHub Actions run summary on curiosity/trivy. Scan baseline failed with exit code 1 and Scan remediated passed.](trivy-workflow-summary.png)
+
+_Figure 2. In the same GitHub Actions run, the baseline job failed with exit code 1 and the remediated job passed._
 
 The successful job produced the following output:
 
@@ -473,7 +475,9 @@ Image is eligible for deployment.
 No actual deployment was performed.
 ```
 
-_Insert screenshot of the successful simulated deployment step here._
+![Expanded Simulate deployment step in the successful Scan remediated job. The log confirms that the security gate passed and no actual deployment was performed.](trivy-simulated-deployment.png)
+
+_Figure 3. The remediated image passed the Trivy security gate and reached the simulated deployment step. The log confirms that no actual deployment was performed._
 
 I intentionally used a simulated deployment rather than deploying to AWS because I wanted to demonstrate the functionality of the security gate without affecting my existing production application.
 
@@ -481,7 +485,7 @@ I intentionally used a simulated deployment rather than deploying to AWS because
 
 ![Stacked bar chart of Trivy findings by stage. Totals are 37, 37, 33, 30, 19, 2, and 0.](trivy-remediation.png)
 
-_Figure 2. Trivy detected 37 findings in the baseline image and zero in the final minimal runtime image. The two findings remaining after the npm update were both medium severity._
+_Figure 4. Trivy detected 37 findings in the baseline image and zero in the final minimal runtime image. The two findings remaining after the npm update were both medium severity._
 
 The following table summarizes the results of my local vulnerability remediation experiments.
 
