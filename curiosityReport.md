@@ -513,4 +513,12 @@ Additionally, I did not integrate the experimental Dockerfile into my production
 
 ## What I think
 
+The result that surprised me most was where the vulnerabilities came from. Only 7 of the 37 baseline findings were in my application's dependencies. The other 30 came from Alpine Linux packages and dependencies bundled with npm. Even after `npm audit --omit=dev` reported zero vulnerabilities in my production dependencies, Trivy still found 30 vulnerabilities in the image. That changed where I would look for security problems when preparing an application for deployment.
+
+I also learned that the smallest image and the most secure image were questions I had to test separately. Cleaning the build context saved 123 MB without changing the vulnerability count. Updating npm removed 17 findings but increased the image size. The multi-stage build was the change that improved both results because the application could run without npm in the final image. Checking that the container could still start and retrieve the menu from MySQL gave me confidence that the smaller image could perform the functions I tested.
+
 ## Conclusion
+
+Trivy helped me identify vulnerabilities in my JWT Pizza container image, measure the effect of each change, and enforce a severity policy in GitHub Actions. Across the local scans, detected findings dropped from 37 to zero, and reported image disk usage fell from 541 MB to 246 MB. In GitHub Actions, the baseline image failed the security gate with eight high or critical findings, while the remediated image passed and reached the simulated deployment step.
+
+These results reflect the vulnerabilities Trivy detected at the time of the experiment. I tested a push-triggered workflow with a simulated deployment. Production deployment and ARM64 compatibility are still unverified.
