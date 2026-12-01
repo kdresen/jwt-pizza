@@ -105,7 +105,7 @@ The results of my initial scan were:
 | Low      |                  5 |
 | Total    |                 37 |
 
-My original Docker image had a reported disk usage of 541 MB and contained 37 vulnerability findings. What surprised me was that these findings were not all associated with the dependencies that I had installed for my application.
+My original Docker image had a reported disk usage of 541 MB and contained 37 vulnerability findings. What surprised me was that these findings did not all come from the dependencies that I installed with the project at the beginning of the semester.
 
 I broke down the findings into three different sources:
 
@@ -249,7 +249,7 @@ trivy image --scanners vuln --skip-db-update jwt-pizza-service:dependencies-fixe
 
 The number of vulnerability findings decreased from 33 to 30. Although my application no longer contained any detected production dependency vulnerabilities, Trivy still identified 30 findings associated with the operating system and npm itself.
 
-This was one of the most interesting discoveries of my experiment because relying exclusively on npm audit would have given me an incomplete understanding of the security of my Docker image.
+This was one of the most interesting discoveries of my experiment because relying exclusively on npm audit would have left many vulnerabilities in my Docker image that I wouldn't have otherwise detected.
 
 ### 5. Updating Operating System Packages
 
@@ -401,7 +401,7 @@ Both endpoints returned HTTP 200 responses, and the menu endpoint successfully r
 
 I performed another Trivy scan on the rebuilt image and verified that it still contained zero detected vulnerability findings.
 
-This demonstrated the importance of combining security scanning with functional testing. Eliminating vulnerabilities would not be beneficial if the resulting application could no longer perform its intended functions.
+This step showed the importance of combining security scanning with functional testing, if I had taken these steps at the same time as I was writing unit tests, I would be more sure that the program was running correctly without severe vulnerabilities.
 
 ### 9. Creating an Automated Security Gate
 
