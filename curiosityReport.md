@@ -50,7 +50,7 @@ Today, several vulnerability scanning tools are available. Examples include:
 
 - Amazon Inspector: An AWS security service that can automatically scan container images stored in Amazon ECR and reevaluate them as new vulnerabilities are discovered. [Amazon Inspector documentation](https://docs.aws.amazon.com/inspector/latest/user/scanning-ecr.html)
 
-Modern security practices also involve continuous vulnerability scanning. An application that contains no known vulnerabilities today could contain a newly discovered vulnerability tomorrow, even if non of its code has changed. Because of this, scanning an application once before deployment isn't sufficient.
+Modern security practices also involve continuous vulnerability scanning. An application that contains no known vulnerabilities today could contain a newly discovered vulnerability tomorrow, even if none of its code has changed. Because of this, scanning an application once before deployment isn't sufficient.
 
 These vulnerability scanners are also being integrated into CI/CD pipelines through automated security gates. These gates can prevent an application from being deployed if vulnerabilities exceed an organization's acceptable security threshold.
 
