@@ -70,6 +70,20 @@ For my experiment, I wanted to see how effectively Trivy could identify security
 
 I divided my experiment into several stages so that I could measure the impact of each individual change. I created a separate Git branch called `curiosity/trivy` within my `jwt-pizza-service` repository so that my experiments would not interfere with my existing production application.
 
+### Experiment Source Code
+
+The report is stored in my `jwt-pizza` repository, while the Docker
+images and security-scanning workflow used in this experiment are in
+my `jwt-pizza-service` repository.
+
+- [Service repository](https://github.com/kdresen/jwt-pizza-service)
+- [Experiment branch: curiosity/trivy](https://github.com/kdresen/jwt-pizza-service/tree/curiosity/trivy)
+- [Completed experiment revision](https://github.com/devops329/jwt-pizza-service/commit/4a835491009404253a7d708759894ac50cc65492)
+- [GitHub Actions run showing both security-gate outcomes](https://github.com/kdresen/jwt-pizza-service/actions/runs/46536721451)
+
+The linked commit records the source code, Dockerfiles, dependency
+lockfile, and workflow used for the completed experiment.
+
 ### 1. Installing Trivy and Performing an Initial Scan
 
 I started by installing Trivy on my Windows computer using the Windows Package Manager.
