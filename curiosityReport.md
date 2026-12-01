@@ -42,13 +42,13 @@ Automated vulnerability scanning has become an important part of modern software
 
 Today, several vulnerability scanning tools are available. Examples include:
 
-- Trivy: An open-source security scanner that can detect vulnerabilities, misconfigurations, and exposed secrets across container images and other software artifacts.
+- Trivy: An open-source security scanner that can detect vulnerabilities, misconfigurations, and exposed secrets across container images and other software artifacts. [Trivy documentation](https://trivy.dev/docs/latest/guide/)
 
-- Grype: An open-source vulnerability scanner that analyzes container images, filesystems, and software dependency inventories.
+- Grype: An open-source vulnerability scanner that analyzes container images, filesystems, and software dependency inventories. [Grype documentation](https://github.com/anchore/grype)
 
-- Docker Scout: A security analysis tool integrated into the Docker ecosystem that identifies vulnerabilities and provides recommendations for addressing them.
+- Docker Scout: A security analysis tool integrated into the Docker ecosystem that identifies vulnerabilities and provides recommendations for addressing them. [Docker Scout documentation](https://docs.docker.com/scout/)
 
-- Amazon Inspector: An AWS security service that can automatically scan container images stored in Amazon ECR and reevaluate them as new vulnerabilities are discovered.
+- Amazon Inspector: An AWS security service that can automatically scan container images stored in Amazon ECR and reevaluate them as new vulnerabilities are discovered. [Amazon Inspector documentation](https://docs.aws.amazon.com/inspector/latest/user/scanning-ecr.html)
 
 Modern security practices also involve continuous vulnerability scanning. An application that contains no known vulnerabilities today could contain a newly discovered vulnerability tomorrow, even if non of its code has changed. Because of this, scanning an application once before deployment isn't sufficient.
 
