@@ -4,7 +4,7 @@
 
 Throughout this course, I have learned how to use automated testing, Docker containers, and CI/CD pipelines to develop and deploy software. While working on my JWT Pizza application, I became interested in how developers can ensure that their applications are secure before deploying them to production. Although automated tests help verify that the application is working correctly, my personal interest in cybersecurity led me to look into how programs that passed all their tests could still contain security vulnerabilities.
 
-I was particularly interested in how third-party dependencies and Docker images could introduce risks into an application, even if the code that I wrote was correct. I wanted to understand how developers identify these vulnerabilites without having to manually research every package their application uses. This led me to explore Trivy and how automated vulnerability scanning can be incorporated into a CI/CD pipeline.
+I was particularly interested in how third-party dependencies and Docker images could introduce risks into an application, even if the code that I wrote was correct. I wanted to understand how developers identify these vulnerabilities without having to manually research every package their application uses. This led me to explore Trivy and how automated vulnerability scanning can be incorporated into a CI/CD pipeline.
 
 ## What is Trivy?
 
@@ -20,7 +20,7 @@ Some of the main scanning capabilities of Trivy include:
 
 - Secret scanning: Detects sensitive information such as exposed passwords, API keys, and authentication credentials. https://trivy.dev/docs/latest/guide/scanner/secret/
 
-Trivy categorizes vulnerabilites it finds into severity levels: unknown, low, medium, high, and critical. These severity levels help developers prioritize which vulnerabilities they should investigate and address first.
+Trivy categorizes vulnerabilities it finds into severity levels: unknown, low, medium, high, and critical. These severity levels help developers prioritize which vulnerabilities they should investigate and address first.
 
 For my experiment, I decided to focus on the vulnerability scanning within Docker images and how Trivy could be used to identify security risks in my JWT Pizza application.
 
@@ -60,7 +60,7 @@ Trivy builds upon the previous concepts of using CI/CD pipelines with automated 
 
 This also connects to what we have learned about Docker and containerization. Since my JWT Pizza service is packaged into a Docker image and deployed using Amazon ECR and ECS, I could incorporate Trivy into my existing CI/CD pipeline to scan the image before it is uploaded to AWS. If vulnerabilities of a certain severity are discovered, the pipeline could automatically fail and prevent the application from being deployed.
 
-One of the main principles we have learned throughout the course is the importance of automation and identifiying problems before they affect users. Trivy follows this same principle but applies it to software security. Rather than waiting until a security vulnerability causes a problem in production, developers can proactively identify and address known vulnerabilities during the development and deployment process.
+One of the main principles we have learned throughout the course is the importance of automation and identifying problems before they affect users. Trivy follows this same principle but applies it to software security. Rather than waiting until a security vulnerability causes a problem in production, developers can proactively identify and address known vulnerabilities during the development and deployment process.
 
 Trivy is a natural extension of the quality assurance and DevOps practices we have learned in the course, which also introduces me to the concept of DevSecOps.
 
@@ -569,7 +569,7 @@ Additionally, I did not integrate the experimental Dockerfile into my production
 
 The result that surprised me most was where the vulnerabilities came from. Only 7 of the 37 baseline findings were in my application's dependencies. The other 30 came from Alpine Linux packages and dependencies bundled with npm. Even after `npm audit --omit=dev` reported zero vulnerabilities in my production dependencies, Trivy still found 30 vulnerabilities in the image. That helped me understand that each development and security scanning tool has its uses, but doesn't guarantee that all vulnerabilities will be caught.
 
-I also learned that the smallest image and the most secure image were things that I had to test separately. Cleaning the build context saved 123 MB without changing the vulnerability count. Updating npm removed 17 findings but increased the image size. Just because a build is memory efficient, doesn't mean that it doesn't have vulnerabilities. The multi-stage build was the change that improved both results because the application could run without npm in the final image. Checking that the container could still start and retrieve the menu from MySQL gave me confidence that the smaller image could perform the functions I tested.
+I also learned that the smallest image and the most secure image were things that I had to test separately. Cleaning the build context saved 123 MB without changing the vulnerability count. Updating npm removed 17 findings but increased the image size. Just because a build is smaller on disk, doesn't mean that it doesn't have vulnerabilities. The multi-stage build was the change that improved both results because the application could run without npm in the final image. Checking that the container could still start and retrieve the menu from MySQL gave me confidence that the smaller image could perform the functions I tested.
 
 ## Conclusion
 
