@@ -26,7 +26,7 @@ For my experiment, I decided to focus on the vulnerability scanning within Docke
 
 ## How I Researched Trivy
 
-To decide what to scan, I compared Trivy's vulnerability documentation with npm's audit documentation. Trivy can match operating system packages against vendor advisories, while `npm audit` checks the dependency information from my project. I used both tools on JWT Pizza to see which findings a project dependency audit would catch and what an image scan would add. I then used the package paths in the Trivy results to distinguish application dependencies from dependencies bundled with npm. [Trivy vulnerability scanning](https://trivy.dev/docs/v0.60/scanner/vulnerability/) · [npm dependency auditing](https://docs.npmjs.com/auditing-package-dependencies-for-security-vulnerabilities/)
+To decide what to scan, I compared Trivy's vulnerability documentation with npm's audit documentation. Trivy can match operating system packages against vendor advisories, while `npm audit` checks the dependency information from my project. I used both tools on JWT Pizza to see which findings a project dependency audit would catch and what an image scan would add. The package paths in the Trivy results helped me distinguish application dependencies from dependencies bundled with npm. [Trivy vulnerability scanning](https://trivy.dev/docs/v0.60/scanner/vulnerability/) · [npm dependency auditing](https://docs.npmjs.com/auditing-package-dependencies-for-security-vulnerabilities/)
 
 Docker's multi-stage build documentation explains how to copy selected files from a build stage into a separate runtime stage. That gave me a way to test whether the application could run with Node.js and its installed production dependencies while leaving npm in the build stage. I checked the resulting image with another Trivy scan and tested the running container against my local database. [Docker multi-stage builds](https://docs.docker.com/build/building/multi-stage)
 
@@ -94,7 +94,7 @@ EXPOSE 80
 CMD ["node", "index.js", "80"]
 ```
 
-I then built and scanned the image using the following commands:
+To measure the baseline, I built and scanned the image using the following commands:
 
 ```powershell
 docker build -t jwt-pizza-service:baseline .
@@ -186,7 +186,7 @@ trivy image --scanners vuln --skip-db-update jwt-pizza-service:clean-context
 
 The reported disk usage decreased from 541 MB to 418 MB, but the number of vulnerability findings remained at 37.
 
-Next, I modified my Dockerfile to install only production dependencies by replacing:
+To isolate the effect of development dependencies, I modified my Dockerfile to install only production dependencies by replacing:
 
 ```dockerfile
 RUN npm ci
@@ -200,7 +200,7 @@ RUN npm ci --omit=dev
 
 Development dependencies such as Jest and ESLint are useful when developing and testing my application, but they are not necessary for running it in production.
 
-I rebuilt and scanned the image again.
+With that change in place, I rebuilt and scanned the image.
 
 ```powershell
 docker build -t jwt-pizza-service:production-only .
@@ -248,7 +248,7 @@ I intentionally avoided using `npm audit fix --force` because forcing dependency
 
 After applying the updates, npm audit reported zero vulnerabilities in my production dependencies. All 69 of my automated tests also passed, with line coverage remaining at 83.44%.
 
-I then rebuilt and scanned my Docker image.
+With the dependency updates verified, I rebuilt and scanned my Docker image.
 
 ```powershell
 docker build -t jwt-pizza-service:dependencies-fixed .
@@ -261,7 +261,7 @@ This was one of the most interesting discoveries of my experiment because relyin
 
 ### 5. Updating Operating System Packages
 
-The next step was to address the vulnerabilities associated with Alpine Linux, which was the operating system used by my Docker base image.
+With my application's production dependencies addressed, I turned to the vulnerabilities in Alpine Linux, the operating system used by my Docker base image.
 
 Trivy identified 11 vulnerability findings associated with three operating system packages.
 
@@ -277,7 +277,7 @@ All 11 findings had fixed versions available. To update these packages, I added 
 RUN apk upgrade --no-cache
 ```
 
-I then rebuilt and scanned the Docker image.
+To measure the effect of the operating system updates, I rebuilt and scanned the Docker image.
 
 ```powershell
 docker build -t jwt-pizza-service:os-patched .
@@ -300,7 +300,7 @@ I added the following instruction to my Dockerfile:
 RUN npm install -g npm@11.21.3
 ```
 
-I then rebuilt and scanned the Docker image.
+To check how many findings the npm update resolved, I rebuilt and scanned the Docker image.
 
 ```powershell
 docker build -t jwt-pizza-service:npm-patched .
@@ -361,7 +361,7 @@ EXPOSE 80
 CMD ["node", "index.js", "80"]
 ```
 
-I then built and scanned the new Docker image.
+To evaluate the minimal runtime, I built and scanned the new Docker image.
 
 ```powershell
 docker build -t jwt-pizza-service:minimal-runtime .
@@ -378,7 +378,7 @@ Although I had eliminated all detected vulnerabilities, I still needed to verify
 
 I verified that Node.js was available, npm was no longer installed, and my application's bcrypt dependency could still be loaded.
 
-I then attempted to run my Docker container and encountered a database connection error. My application was configured to connect to MySQL using `127.0.0.1`, which referred to the Docker container rather than my Windows computer.
+When I attempted to run my Docker container, I encountered a database connection error. My application was configured to connect to MySQL using `127.0.0.1`, which referred to the Docker container rather than my Windows computer.
 
 To address this, I modified my local configuration to allow the database hostname to be specified using an environment variable.
 
@@ -398,7 +398,7 @@ docker run -d `
     jwt-pizza-service:minimal-runtime-verified
 ```
 
-I then tested two of my application's endpoints.
+With the container running, I tested two of my application's endpoints.
 
 ```powershell
 curl.exe -i http://localhost:8085/
@@ -407,13 +407,13 @@ curl.exe -i http://localhost:8085/api/order/menu
 
 Both endpoints returned HTTP 200 responses, and the menu endpoint successfully retrieved data from my MySQL database.
 
-I performed another Trivy scan on the rebuilt image and verified that it still contained zero detected vulnerability findings.
+A final Trivy scan confirmed that the rebuilt image still contained zero detected vulnerability findings.
 
 This demonstrated the importance of combining security scanning with functional testing. Eliminating vulnerabilities would not be beneficial if the resulting application could no longer perform its intended functions.
 
 ### 9. Creating an Automated Security Gate
 
-The final part of my experiment was to automate the vulnerability scanning process.
+With the local remediation and functional checks complete, I automated the vulnerability scanning process.
 
 Rather than manually reviewing every vulnerability report, I wanted to see if Trivy could automatically prevent an application from progressing through a CI/CD pipeline when vulnerabilities of a certain severity were detected.
 
@@ -569,10 +569,10 @@ Additionally, I did not integrate the experimental Dockerfile into my production
 
 The result that surprised me most was where the vulnerabilities came from. Only 7 of the 37 baseline findings were in my application's dependencies. The other 30 came from Alpine Linux packages and dependencies bundled with npm. Even after `npm audit --omit=dev` reported zero vulnerabilities in my production dependencies, Trivy still found 30 vulnerabilities in the image. That helped me understand that each development and security scanning tool has its uses, but doesn't guarantee that all vulnerabilities will be caught.
 
-I also learned that the smallest image and the most secure image were questions I had to test separately. Cleaning the build context saved 123 MB without changing the vulnerability count. Updating npm removed 17 findings but increased the image size. Just because a build is memory efficient, doesn't mean that it doesn't have vulnerabilities. The multi-stage build was the change that improved both results because the application could run without npm in the final image. Checking that the container could still start and retrieve the menu from MySQL gave me confidence that the smaller image could perform the functions I tested.
+I also learned that the smallest image and the most secure image were things that I had to test separately. Cleaning the build context saved 123 MB without changing the vulnerability count. Updating npm removed 17 findings but increased the image size. Just because a build is memory efficient, doesn't mean that it doesn't have vulnerabilities. The multi-stage build was the change that improved both results because the application could run without npm in the final image. Checking that the container could still start and retrieve the menu from MySQL gave me confidence that the smaller image could perform the functions I tested.
 
 ## Conclusion
 
-Trivy helped me identify vulnerabilities in my JWT Pizza container image, measure the effect of each change, and enforce a severity policy in GitHub Actions. Across the local scans, detected findings dropped from 37 to zero, and reported image disk usage fell from 541 MB to 246 MB. In GitHub Actions, the baseline image failed the security gate with eight high or critical findings, while the remediated image passed and reached the simulated deployment step.
+I learned that automated vulnerability scanning works best when I scan the same container image I plan to deploy. Even after the audit of my production dependencies was clean, the image scan still found vulnerabilities in Alpine and in packages bundled with npm. Repeating the scan after each change helped me see which fixes reduced the findings. Running the container and retrieving the menu from MySQL gave me a separate check that the changes preserved the behavior I tested.
 
-These results reflect the vulnerabilities Trivy detected at the time of the experiment. I tested a push-triggered workflow with a simulated deployment. Production deployment and ARM64 compatibility are still unverified.
+I also learned how a scan can enforce a policy in CI. In GitHub Actions, the baseline image had eight high or critical findings and stopped at the security gate. The remediated image passed the same gate and reached the simulated deployment step. A passing scan reflects the policy and advisory data used at that moment, so an unchanged image can still need another scan when new vulnerabilities are published.
