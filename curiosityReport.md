@@ -24,6 +24,14 @@ Trivy categorizes vulnerabilites it finds into severity levels: unknown, low, me
 
 For my experiment, I decided to focus on the vulnerability scanning within Docker images and how Trivy could be used to identify security risks in my JWT Pizza application.
 
+## How I Researched Trivy
+
+To decide what to scan, I compared Trivy's vulnerability documentation with npm's audit documentation. Trivy can match operating system packages against vendor advisories, while `npm audit` checks the dependency information from my project. I used both tools on JWT Pizza to see which findings a project dependency audit would catch and what an image scan would add. I then used the package paths in the Trivy results to distinguish application dependencies from dependencies bundled with npm. [Trivy vulnerability scanning](https://trivy.dev/docs/v0.60/scanner/vulnerability/) · [npm dependency auditing](https://docs.npmjs.com/auditing-package-dependencies-for-security-vulnerabilities/)
+
+Docker's multi-stage build documentation explains how to copy selected files from a build stage into a separate runtime stage. That gave me a way to test whether the application could run with Node.js and its installed production dependencies while leaving npm in the build stage. I checked the resulting image with another Trivy scan and tested the running container against my local database. [Docker multi-stage builds](https://docs.docker.com/build/building/multi-stage)
+
+For the CI experiment, I used Trivy's documentation on severity filters and exit codes to define a testable rule. The gate would return exit code 1 if Trivy found a high or critical vulnerability. I applied the same rule to the baseline and remediated images so I could verify both outcomes in one GitHub Actions run. [Trivy scanner and exit-code options](https://trivy.dev/docs/v0.75/guide/configuration/others/)
+
 ## Why It's Great
 
 One of the things that stood out to me about Trivy is that it can identify vulnerabilities in software that I did not personally write. When building an application, developer often rely on third-party libraries, frameworks, and operating system packages. Each of these dependencies add additional sources of security vulnerabilities into an application.
@@ -98,23 +106,23 @@ The `--scanners vuln` argument specifies that Trivy should only perform vulnerab
 The results of my initial scan were:
 
 | Severity | Number of Findings |
-|---|---:|
-| Critical | 1 |
-| High | 7 |
-| Medium | 24 |
-| Low | 5 |
-| Total | 37 |
+| -------- | -----------------: |
+| Critical |                  1 |
+| High     |                  7 |
+| Medium   |                 24 |
+| Low      |                  5 |
+| Total    |                 37 |
 
 My original Docker image had a reported disk usage of 541 MB and contained 37 vulnerability findings. What surprised me was that these findings were not all associated with the dependencies that I had installed for my application.
 
 I broke down the findings into three different sources:
 
-| Source | Findings |
-|---|---:|
-| Alpine Linux operating system packages | 11 |
-| Dependencies bundled with npm | 19 |
-| JWT Pizza application dependencies | 7 |
-| Total | 37 |
+| Source                                 | Findings |
+| -------------------------------------- | -------: |
+| Alpine Linux operating system packages |       11 |
+| Dependencies bundled with npm          |       19 |
+| JWT Pizza application dependencies     |        7 |
+| Total                                  |       37 |
 
 Approximately 81% of the findings originated outside my application's own dependency directory. This demonstrated why scanning the entire Docker image was important rather than only scanning my application's dependencies.
 
@@ -131,11 +139,11 @@ npm audit --omit=dev
 
 The first command reported 23 vulnerabilities, while the second command, which excluded development dependencies, reported only three vulnerabilities.
 
-| Scanning Method | Reported Vulnerabilities |
-|---|---:|
-| npm audit | 23 |
-| npm audit --omit=dev | 3 |
-| Trivy Docker image scan | 37 |
+| Scanning Method         | Reported Vulnerabilities |
+| ----------------------- | -----------------------: |
+| npm audit               |                       23 |
+| npm audit --omit=dev    |                        3 |
+| Trivy Docker image scan |                       37 |
 
 Although the tools report and count vulnerabilities differently, this comparison demonstrated that they have different scanning scopes. The npm audit command focuses on the application's npm dependencies, while Trivy also examines operating system packages and other software installed within the Docker image.
 
@@ -201,11 +209,11 @@ trivy image --scanners vuln --skip-db-update jwt-pizza-service:production-only
 
 I used the `--skip-db-update` argument during my local remediation experiments to avoid refreshing the vulnerability database between scans and make my comparisons more consistent.
 
-| Docker Image | Findings | Disk Usage |
-|---|---:|---:|
-| Original baseline | 37 | 541 MB |
-| Clean build context | 37 | 418 MB |
-| Production dependencies only | 33 | 298 MB |
+| Docker Image                 | Findings | Disk Usage |
+| ---------------------------- | -------: | ---------: |
+| Original baseline            |       37 |     541 MB |
+| Clean build context          |       37 |     418 MB |
+| Production dependencies only |       33 |     298 MB |
 
 By removing unnecessary files and development dependencies, I reduced the reported disk usage of my Docker image by approximately 45% and eliminated four medium-severity vulnerability findings.
 
@@ -215,11 +223,11 @@ One challenge I encountered during this experiment was that I initially changed 
 
 After removing the development dependencies, Trivy still identified three vulnerabilities associated with my application's production dependencies.
 
-| Package | Severity | Vulnerable Version | Updated Version |
-|---|---|---|---|
-| proxy-addr | Critical | 2.0.7 | 2.0.8 |
-| body-parser | High | 1.20.8 | 1.20.9 |
-| qs | Medium | 6.16.0 | 6.16.2 |
+| Package     | Severity | Vulnerable Version | Updated Version |
+| ----------- | -------- | ------------------ | --------------- |
+| proxy-addr  | Critical | 2.0.7              | 2.0.8           |
+| body-parser | High     | 1.20.8             | 1.20.9          |
+| qs          | Medium   | 6.16.0             | 6.16.2          |
 
 Before updating the dependencies, I used the following command to preview the changes that npm would make.
 
@@ -257,11 +265,11 @@ The next step was to address the vulnerabilities associated with Alpine Linux, w
 
 Trivy identified 11 vulnerability findings associated with three operating system packages.
 
-| Package | Installed Version | Fixed Version |
-|---|---|---|
-| libcrypto3 | 3.5.9-r0 | 3.5.9-r1 |
-| libssl3 | 3.5.9-r0 | 3.5.9-r1 |
-| zlib | 1.3.2-r1 | 1.4-r0 |
+| Package    | Installed Version | Fixed Version |
+| ---------- | ----------------- | ------------- |
+| libcrypto3 | 3.5.9-r0          | 3.5.9-r1      |
+| libssl3    | 3.5.9-r0          | 3.5.9-r1      |
+| zlib       | 1.3.2-r1          | 1.4-r0        |
 
 All 11 findings had fixed versions available. To update these packages, I added the following command to my Dockerfile immediately after the `FROM` instruction.
 
@@ -419,17 +427,17 @@ The `--severity HIGH,CRITICAL` argument limits the scan results to high and crit
 
 I repeated this command using three different Docker images.
 
-| Docker Image | High/Critical Findings | Exit Code | Result |
-|---|---:|---:|---|
-| Baseline | 8 | 1 | Failed |
-| npm patched | 0 | 0 | Passed |
-| Minimal runtime | 0 | 0 | Passed |
+| Docker Image    | High/Critical Findings | Exit Code | Result |
+| --------------- | ---------------------: | --------: | ------ |
+| Baseline        |                      8 |         1 | Failed |
+| npm patched     |                      0 |         0 | Passed |
+| Minimal runtime |                      0 |         0 | Passed |
 
 The npm-patched image still contained two medium-severity findings, but it passed because those findings did not violate my chosen security policy.
 
 ![Local gate results. The baseline had 7 high and 1 critical findings. The npm-patched and final images had zero high or critical findings.](trivy-security-gate.png)
 
-*Figure 1. The local security-gate scans found eight high or critical findings in the baseline and zero in both the npm-patched and final images.*
+_Figure 1. The local security-gate scans found eight high or critical findings in the baseline and zero in both the npm-patched and final images._
 
 After verifying the security gate locally, I created a separate GitHub Actions workflow named `Trivy Security Scan`.
 
@@ -511,7 +519,7 @@ The remediated image successfully passed the security gate and executed the simu
 
 ![GitHub Actions run summary on curiosity/trivy. Scan baseline failed with exit code 1 and Scan remediated passed.](trivy-workflow-summary.png)
 
-*Figure 2. In the same GitHub Actions run, the baseline job failed with exit code 1 and the remediated job passed.*
+_Figure 2. In the same GitHub Actions run, the baseline job failed with exit code 1 and the remediated job passed._
 
 The successful job produced the following output:
 
@@ -523,7 +531,7 @@ No actual deployment was performed.
 
 ![Expanded Simulate deployment step in the successful Scan remediated job. The log confirms that the security gate passed and no actual deployment was performed.](trivy-simulated-deployment.png)
 
-*Figure 3. The remediated image passed the Trivy security gate and reached the simulated deployment step. The log confirms that no actual deployment was performed.*
+_Figure 3. The remediated image passed the Trivy security gate and reached the simulated deployment step. The log confirms that no actual deployment was performed._
 
 I intentionally used a simulated deployment rather than deploying to AWS because I wanted to demonstrate the functionality of the security gate without affecting my existing production application.
 
@@ -531,19 +539,19 @@ I intentionally used a simulated deployment rather than deploying to AWS because
 
 ![Stacked bar chart of Trivy findings by stage. Totals are 37, 37, 33, 30, 19, 2, and 0.](trivy-remediation.png)
 
-*Figure 4. Trivy detected 37 findings in the baseline image and zero in the final minimal runtime image. The two findings remaining after the npm update were both medium severity.*
+_Figure 4. Trivy detected 37 findings in the baseline image and zero in the final minimal runtime image. The two findings remaining after the npm update were both medium severity._
 
 The following table summarizes the results of my local vulnerability remediation experiments.
 
-| Experiment | Critical | High | Medium | Low | Total | Disk Usage |
-|---|---:|---:|---:|---:|---:|---:|
-| Original baseline | 1 | 7 | 24 | 5 | 37 | 541 MB |
-| Clean build context | 1 | 7 | 24 | 5 | 37 | 418 MB |
-| Production dependencies only | 1 | 7 | 20 | 5 | 33 | 298 MB |
-| Updated application dependencies | 0 | 6 | 19 | 5 | 30 | 297 MB |
-| Updated operating system packages | 0 | 6 | 12 | 1 | 19 | 306 MB |
-| Updated npm | 0 | 0 | 2 | 0 | 2 | 371 MB |
-| Minimal runtime image | 0 | 0 | 0 | 0 | 0 | 246 MB |
+| Experiment                        | Critical | High | Medium | Low | Total | Disk Usage |
+| --------------------------------- | -------: | ---: | -----: | --: | ----: | ---------: |
+| Original baseline                 |        1 |    7 |     24 |   5 |    37 |     541 MB |
+| Clean build context               |        1 |    7 |     24 |   5 |    37 |     418 MB |
+| Production dependencies only      |        1 |    7 |     20 |   5 |    33 |     298 MB |
+| Updated application dependencies  |        0 |    6 |     19 |   5 |    30 |     297 MB |
+| Updated operating system packages |        0 |    6 |     12 |   1 |    19 |     306 MB |
+| Updated npm                       |        0 |    0 |      2 |   0 |     2 |     371 MB |
+| Minimal runtime image             |        0 |    0 |      0 |   0 |     0 |     246 MB |
 
 By the end of my experiment, I had accomplished the following:
 
