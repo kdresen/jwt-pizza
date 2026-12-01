@@ -34,7 +34,7 @@ For the CI experiment, I used Trivy's documentation on severity filters and exit
 
 ## Why It's Great
 
-One of the things that stood out to me about Trivy is that it can identify vulnerabilities in software that I did not personally write. When building an application, developer often rely on third-party libraries, frameworks, and operating system packages. Each of these dependencies add additional sources of security vulnerabilities into an application.
+One of the things that stood out to me about Trivy is that it can identify vulnerabilities in software that I did not personally write. When building an application, developers often rely on third-party libraries, frameworks, and operating system packages. Each of these dependencies add additional sources of security vulnerabilities into an application.
 
 ## Current State of the Art
 
