@@ -290,7 +290,7 @@ _Figure 8: Grafana alert state history for the incident testing period._
 
 Any alert that failed to detect a condition it was intended to monitor should be adjusted and validated against normal simulated traffic.
 
-The additional alert configurations described above are proposed improvements. Their implementation and validation status should be updated before submitting this report.
+The additional alert configurations described above are proposed improvements.
 
 ## Action items
 
