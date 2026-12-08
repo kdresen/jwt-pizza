@@ -4,7 +4,7 @@ Isaac Smith, Kallai Dresen
 
 # Self Attacks
 
-## Isaac Smith Self Pentest
+## Isaac Smith Self Attacks (Peer 1)
 
 ### Attack 1: Brute force login
 
@@ -73,7 +73,7 @@ Sending `Origin: https://evil.com` is reflected back in `Access-Control-Allow-Or
 
 ![Access control blocks anonymous user list](https://github.com/isaacsmith3/jwt-pizza/blob/main/penetrationTests/images/access-control.png)
 
-## Kallai Dresen Self Pentest
+## Kallai Dresen Self attacks (Peer 2)
 ### Attack 1: Unauthenticated Access
 
 | Item           | Result                                                                                                                                                                                                                                                                                     |
@@ -141,7 +141,7 @@ Sending `Origin: https://evil.com` is reflected back in `Access-Control-Allow-Or
 
 # Peer Attacks
 
-## Isaac Smith attack's Kallai Dresen's site
+## Isaac Smith attacks on Kallai Dresen
 
 ### Attack 1: Brute force login
 
@@ -208,7 +208,7 @@ Sending `Origin: https://evil.com` is reflected back in `Access-Control-Allow-Or
 
 `GET /api/user` with no token returns 401 unauthorized.
 
-## Kallai Dresen attack's Isaac Smith's site
+## Kallai Dresen attacks on Isaac Smith
 
 ### Attack 1: Horizontal Privilege Escalation
 
@@ -270,7 +270,7 @@ Sending `Origin: https://evil.com` is reflected back in `Access-Control-Allow-Or
 | Images         | [Redacted request and response](peer-attack-05-tampered-jwt-denied.png) |
 | Corrections    | None required based on this test. The application rejected the modified token. |
 
-# Learning Summary
+# Combined Summary of Learnings
 
 ## Isaac
 The biggest takeaway for me was how many different points of attack there exist in just building any normal application. It makes me understand and probably get a taste of just how much security affects all types of applications. I imagine that the complexity and need for more complicated security systems only scale as the application itself gets larger and more complicated. I think the most fascinating one for me was SQL injection, just because I think the idea of being able to execute arbitrary commands on a database seems really dangerous and also very, very powerful. You definitely want to watch out for that one in any part of an application.
@@ -280,6 +280,7 @@ On my side, all of my attacks except the fifth one were successful. On Kallai's 
 On top of that, I learned a different method for manually and repeatedly being able to test different endpoints. It was very nice to use the Burp Suite application to run various attacks and tests, and then be able to repeat those on a different website and see the results. My favorite part was taking a look at the payload and the response over and over again to see what had happened every time I launched an attack.
 
 Going forward, I would definitely take a look at each attack that he made and then apply the proper patch in my application. Overall, it was a great learning exercise, and I found it really fascinating.
+
 ## Kallai
 
 These tests taught me to verify both the request and its real effect. In my first horizontal-access attempt, I accidentally used the ID associated with my own token, so the `200` response did not demonstrate access to another account. Once I targeted a different test account, Isaac's API returned `403`; checking the target ID and confirming whether data actually changed are essential parts of a reliable test.
